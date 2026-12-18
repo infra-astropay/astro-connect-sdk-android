@@ -1,0 +1,256 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.astropay",
+    "module": "connect-native-kyc",
+    "version": "1.0.19",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.10.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "nativeKycReleaseApiElements-published",
+      "attributes": {
+        "com.android.build.api.attributes.ProductFlavor:kyc": "nativeKyc",
+        "kyc": "nativeKyc",
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose.material",
+          "module": "material-icons-core"
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "connect-native-kyc-1.0.19.aar",
+          "url": "connect-native-kyc-1.0.19.aar",
+          "size": 522220,
+          "sha512": "ab559f08018527790819278d8c26b9543258bf310a4653e120f47593ba61b2fe4c1e813aa891c142e15434ca839c7993475f09875739bf926799a5244c79ce1f",
+          "sha256": "ea7413fd93d0b98faaac87629668251f2ed1bd94e3b183ee0b8d1c44f4be93b8",
+          "sha1": "241f906e10239f8140fe4581da9ebfe429e5330d",
+          "md5": "e4affc257f9d0a1f71ef063ca97a0b24"
+        }
+      ]
+    },
+    {
+      "name": "nativeKycReleaseRuntimeElements-published",
+      "attributes": {
+        "com.android.build.api.attributes.ProductFlavor:kyc": "nativeKyc",
+        "kyc": "nativeKyc",
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "io.caf.sdk",
+          "module": "caf-sdk-bom",
+          "version": {
+            "requires": "7.14.0"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "io.caf.sdk",
+          "module": "caffaceliveness"
+        },
+        {
+          "group": "io.caf.sdk",
+          "module": "caffaceliveness-ui"
+        },
+        {
+          "group": "io.caf.sdk",
+          "module": "caffaceliveness-providers-iproov-lite"
+        },
+        {
+          "group": "io.caf.sdk",
+          "module": "caffaceliveness-providers-facetec"
+        },
+        {
+          "group": "io.caf.sdk",
+          "module": "document-detector-ui",
+          "excludes": [
+            {
+              "group": "org.tensorflow",
+              "module": "tensorflow-lite-support-api"
+            },
+            {
+              "group": "org.tensorflow",
+              "module": "tensorflow-lite"
+            }
+          ]
+        },
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.1"
+          }
+        },
+        {
+          "group": "com.google.android.material",
+          "module": "material",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity-ktx",
+          "version": {
+            "requires": "1.8.2"
+          }
+        },
+        {
+          "group": "androidx.biometric",
+          "module": "biometric",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-core",
+          "version": {
+            "requires": "1.3.4"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-camera2",
+          "version": {
+            "requires": "1.3.4"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-lifecycle",
+          "version": {
+            "requires": "1.3.4"
+          }
+        },
+        {
+          "group": "androidx.camera",
+          "module": "camera-view",
+          "version": {
+            "requires": "1.3.4"
+          }
+        },
+        {
+          "group": "com.google.mlkit",
+          "module": "barcode-scanning",
+          "version": {
+            "requires": "17.3.0"
+          }
+        },
+        {
+          "group": "androidx.security",
+          "module": "security-crypto",
+          "version": {
+            "requires": "1.1.0-alpha06"
+          }
+        },
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2024.04.01"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          }
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui"
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3"
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity-compose",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.compose.material",
+          "module": "material-icons-core"
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.0.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "connect-native-kyc-1.0.19.aar",
+          "url": "connect-native-kyc-1.0.19.aar",
+          "size": 522220,
+          "sha512": "ab559f08018527790819278d8c26b9543258bf310a4653e120f47593ba61b2fe4c1e813aa891c142e15434ca839c7993475f09875739bf926799a5244c79ce1f",
+          "sha256": "ea7413fd93d0b98faaac87629668251f2ed1bd94e3b183ee0b8d1c44f4be93b8",
+          "sha1": "241f906e10239f8140fe4581da9ebfe429e5330d",
+          "md5": "e4affc257f9d0a1f71ef063ca97a0b24"
+        }
+      ]
+    },
+    {
+      "name": "nativeKycReleaseSourcesElements-published",
+      "attributes": {
+        "com.android.build.api.attributes.ProductFlavor:kyc": "nativeKyc",
+        "kyc": "nativeKyc",
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "connect-native-kyc-1.0.19-sources.jar",
+          "url": "connect-native-kyc-1.0.19-sources.jar",
+          "size": 276947,
+          "sha512": "5bae98e4e36a2ed6ed5db506a90fecfaa5b64327c9104d70b9b28f64288a8f6d65e51d83b9b31cb5f265165d2faa8a8b79731b21fc65b3efee8943d838406691",
+          "sha256": "b24f524ac534511cb1dfabc4cb804e186b892351337761f9bdafdebeabc01c19",
+          "sha1": "f3486be570feb106145f3df8cf743dc8826004c0",
+          "md5": "dfa98df6024b96d92884b5d3e7dd7254"
+        }
+      ]
+    }
+  ]
+}

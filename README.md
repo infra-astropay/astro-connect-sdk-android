@@ -47,7 +47,7 @@ Then add the dependency to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.astropay:connect:1.0.18")
+    implementation("com.astropay:connect:1.0.19")
 }
 ```
 
@@ -70,7 +70,7 @@ Then add the dependency to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.astropay:connect-native-kyc:1.0.18")
+    implementation("com.astropay:connect-native-kyc:1.0.19")
 }
 ```
 
@@ -134,7 +134,7 @@ val configuration = AstroConfiguration.builder()
     .setEnvironment("sandbox")                // "sandbox", "production"
     .setAppIssuer("your-app-issuer")          // Application identifier (your app name)
     .setClientId("your-client-id")            // Client identifier (required)
-    .setPartnerUserId("your-partner-user-id") // Partner user identifier (required)
+    .setPartnerUserId("your-partner-user-id") // Partner user identifier (optional)
     .setPhoneCode("51")                       // Phone country code (optional)
     .setPhoneNumber("123456789")              // Phone number (optional)
     .setAccessToken("your-access-token")      // Authentication token
@@ -167,6 +167,8 @@ val configuration = AstroConfiguration.builder()
         enabled = true,
         logLevel = AstroLogLevel.DEBUG
     ))
+    .setDeeplink(null)                        // Destination of a tapped AstroPay push (optional)
+    .setPushToken("your-fcm-token")           // Latest FCM token of your app (optional, needed for push notifications)
     .build()
 
 // Or using the constructor directly
@@ -190,7 +192,7 @@ val configuration = AstroConfiguration(
 | `environment` | `String` | Yes | Environment: `"sandbox"`, `"production"` |
 | `appIssuer` | `String` | Yes | Application identifier |
 | `clientId` | `String` | Yes | Client identifier |
-| `partnerUserId` | `String` | Yes | Partner user identifier |
+| `partnerUserId` | `String` | No | Partner user identifier. When it is not provided (or is empty), partner account linking is skipped (see the note below). `setPartnerUserId(null)` is accepted. From Java, omit it with the `Builder` or pass `""` to the constructor — do not pass `null` to the constructor |
 | `phoneCode` | `String?` | No | Phone country code (e.g., `"51"`, `"54"`). Can also be sent in `flowParams` — see [Login Phone Prefill](FLOW-PARAMETERS.md#login-phone-prefill) |
 | `phoneNumber` | `String?` | No | Phone number. Can also be sent in `flowParams` — see [Login Phone Prefill](FLOW-PARAMETERS.md#login-phone-prefill) |
 | `accessToken` | `String` | No | Authentication token. Optional with the `Builder` (defaults to an empty string); the constructor requires the argument — pass an empty string when you have no token |
@@ -205,6 +207,12 @@ val configuration = AstroConfiguration(
 | `style` | `AstroStyle?` | No | Custom style settings for background and header (see [Style Customization](#style-customization)) |
 | `styleOverrides` | `Map<String, Any>?` | No | Free-form color and typography overrides for the same tokens as `AstroStyle`, keyed by flat names and applied on top of `style`. Escape hatch for tokens not yet in the typed catalog (see [Hex-string escape hatch via `styleOverrides`](#hex-string-escape-hatch-via-styleoverrides)) |
 | `logSetting` | `AstroLogSetting` | No | Logging configuration |
+| `deeplink` | `String?` | No | Destination of a tapped AstroPay push, as returned by `AstroConnect.handlePushTap`. Takes priority over `flow`. See [Push Notifications](#push-notifications) |
+| `pushToken` | `String?` | No | Latest FCM token of your app. AstroPay needs it to send pushes to the device. See [Push Notifications](#push-notifications) |
+
+> **Note:** If you do not send `partnerUserId`, AstroPay cannot link the user's AstroPay account to their account in your platform. Features that work per partner user — such as account linking and user-level notifications sent to your platform — are then not available for that user. Sign-in, the home and the flows work normally.
+
+> **Important:** If more than one user can sign in to your app on the same device, send `partnerUserId`. The SDK uses it to detect that a different user opened it and to end the previous user's AstroPay session. Without it, the next user can see the previous user's AstroPay session.
 
 <a id="home-banners"></a>
 
@@ -294,6 +302,51 @@ fun MyScreen() {
 
 > **Custom header?** If your host renders its own header instead of the built-in one, drive the SDK with `AstroConnectController` and set `showHeader = false` so you can wire your own close button to `controller.close()`. See [Custom Header](#custom-header) for the full setup.
 
+## Push Notifications
+
+AstroPay can send push notifications to your users through your app. Your app receives every push and hands it to the SDK, which handles only the ones from AstroPay.
+
+**You need** Firebase Cloud Messaging (FCM) in your app, the `POST_NOTIFICATIONS` permission, and `android:launchMode="singleTop"` in your launcher activity. AstroPay sends the pushes through your Firebase project: contact the AstroPay integrations team to set this up before going live.
+
+1. **Receive:** call `AstroConnect.handlePush` for every push. It returns `false` when the push is not from AstroPay.
+2. **Handle the tap:** call `AstroConnect.handlePushTap(intent)` in `onCreate` (only when `savedInstanceState` is `null`) and in `onNewIntent` of your launcher activity.
+3. **Open the SDK** when the result is `OpenSdk`, with its `deeplink` in the configuration.
+4. **Provide the token:** set the latest FCM token with `setPushToken` every time you open or pre-load the SDK, and call `AstroConnect.updatePushToken(token)` when it changes.
+
+```kotlin
+// In your FirebaseMessagingService
+override fun onMessageReceived(message: RemoteMessage) {
+    val isAstroPay = AstroConnect.handlePush(
+        data = message.data,
+        title = message.notification?.title,
+        body = message.notification?.body,
+        messageId = message.messageId,
+    )
+    if (!isAstroPay) {
+        // Not from AstroPay: handle your own push here
+    }
+}
+```
+
+```kotlin
+// In your launcher activity
+val result = AstroConnect.handlePushTap(intent)
+if (result is AstroPushTapResult.OpenSdk) {
+    val configuration = AstroConfiguration.builder()
+        .setEnvironment("sandbox")
+        .setAppIssuer("your-app-issuer")
+        .setClientId("your-client-id")
+        .setPartnerUserId("your-partner-user-id")
+        .setAccessToken("your-access-token")
+        .setDeeplink(result.deeplink)
+        .setPushToken(latestFcmToken)
+        .build()
+    // Show AstroConnectView with this configuration
+}
+```
+
+See the [Push Notifications guide](PUSH-NOTIFICATIONS.md) for the manifest, the complete code, the behavior in each app state and how to test.
+
 ## Performance Optimization
 
 ### Pre-Warming (Recommended)
@@ -329,6 +382,7 @@ Pre-loads the SDK with a specific configuration before presenting it to the user
 > **Important:** A pre-load is **single-use** and **configuration-bound**.
 > - Once `AstroConnectView` is composed, the pre-loaded session is consumed. To keep the instant-open behavior the next time the user enters the SDK, call `preload` again after the view leaves composition.
 > - If the configuration passed to `AstroConnectView` differs from the one used in `preload`, the pre-load is discarded and the SDK initializes normally. If the configuration may change after pre-loading, call `preload` again with the updated configuration to restore the fast path.
+> - `deeplink` and `pushToken` are the exception: a different value does not discard the pre-load, and the SDK uses the ones of the configuration passed to `AstroConnectView`.
 > - When biometric authentication is required for the user, any prompt is automatically deferred until `AstroConnectView` is displayed, so the user is never prompted before the SDK is on screen.
 
 ```kotlin
@@ -528,7 +582,6 @@ error.errorDetail      // Full detail: "[1003-01] No internet connection"
 |---------|-------|
 | `"appIssuer is required"` | Empty app issuer |
 | `"clientId is required"` | Empty client ID |
-| `"partnerUserId is required"` | Empty partner user ID |
 | `"Environment is not supported"` | Invalid environment |
 | `"biometricGracePeriod must be between 0 and 600 seconds"` | `biometricGracePeriod` outside the supported range |
 
@@ -781,6 +834,7 @@ AstroConnectView(
 - [Style Tokens Reference](STYLE-TOKENS.md) — Full catalog of design tokens accepted by `AstroStyle` (surface, text, border, buttons), plus cascade rules.
 - [Banners](BANNERS.md) — How to show banners inside the SDK: placements, parameters, link targets, dismissal and blocking.
 - [Flow Parameters](FLOW-PARAMETERS.md) — Optional `flowParams` values: topup presets, onboarding prefill and login phone prefill.
+- [Push Notifications](PUSH-NOTIFICATIONS.md) — How to receive AstroPay pushes in your app, handle the tap and provide the push token.
 - [Migration Guides](migrations/) — Step-by-step guides for upgrading between versions that include breaking changes.
 
 ## Support

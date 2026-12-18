@@ -3,6 +3,20 @@
 All notable changes to the AstroConnectSDK for Android will be documented in this file.
 
 ---
+
+## [1.0.19]
+
+### Added
+
+- **Push notifications**: your app can now receive AstroPay pushes and open the SDK at the right screen when the user taps one. Optional: without the integration, nothing changes. See the [Push Notifications guide](PUSH-NOTIFICATIONS.md).
+
+### Changed
+
+- `partnerUserId` is now optional. When it is not provided, partner account linking is skipped. Existing integrations need no changes for this. If more than one user can sign in to your app on the same device, keep sending it. See [Configuration Parameters](README.md#configuration-parameters).
+- `AstroConfiguration` has two new optional constructor parameters. Kotlin code and the `Builder` need no changes. Java code that calls the constructor directly must pass `deeplink` and `pushToken` as the last two arguments (`null` is valid for both), or use the `Builder`.
+
+---
+
 ## [1.0.18]
 
 ### Added
